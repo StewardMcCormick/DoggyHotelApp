@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 
@@ -22,9 +23,11 @@ public class ManyBookingController {
 	}
 
 	@PostMapping
-	public ResponseEntity<Booking> createBooking(@RequestBody Booking booking) {
+	public ResponseEntity<Booking> createBooking(@RequestBody Booking booking, UriComponentsBuilder uriBuilder) {
 		Booking savedBooking = this.bookingService.create(booking);
-		return new ResponseEntity<>(savedBooking, HttpStatus.CREATED);
+		return ResponseEntity.created(uriBuilder.replacePath("/booking-api/v1/booking/{bookingId}")
+						.build(savedBooking.getId()))
+				.body(savedBooking);
 	}
 
 	@GetMapping("from-user/{userId}")
