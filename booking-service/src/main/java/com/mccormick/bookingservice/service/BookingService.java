@@ -1,27 +1,17 @@
 package com.mccormick.bookingservice.service;
 
 import com.mccormick.bookingservice.entity.Booking;
-import com.mccormick.bookingservice.repository.bookingRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
-@Service
-public class BookingService {
+public interface BookingService {
 
-	private final bookingRepository bookingRepository;
+	Booking create(Booking booking);
 
-	@Autowired
-	public BookingService(bookingRepository bookingRepository) {
-		this.bookingRepository = bookingRepository;
-	}
+	List<Booking> findAllByTelegramUserChatId(Long telegramUserChatId);
 
-	public List<Booking> findAllByTelegramUserChatId(Long telegramUserChatId) {
-		return bookingRepository.findAllByTelegramUserChatId(telegramUserChatId);
-	}
+	Optional<Booking> findById(String id);
 
-	public void save(Booking booking) {
-		bookingRepository.save(booking);
-	}
+	void deleteById(String id);
 }

@@ -2,6 +2,7 @@ package com.mccormick.bookingservice.controller;
 
 import com.mccormick.bookingservice.entity.Booking;
 import com.mccormick.bookingservice.service.BookingService;
+import com.mccormick.bookingservice.service.DefaultBookingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,24 +11,24 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("booking-api/v1/bookings")
-public class BookingController {
+@RequestMapping("booking-api/v1/booking")
+public class ManyBookingController {
 
 	private final BookingService bookingService;
 
 	@Autowired
-	public BookingController(BookingService bookingService) {
+	public ManyBookingController(DefaultBookingService bookingService) {
 		this.bookingService = bookingService;
 	}
 
 	@PostMapping
 	public ResponseEntity<Booking> createBooking(@RequestBody Booking booking) {
-		bookingService.save(booking);
-		return new ResponseEntity<>(booking, HttpStatus.CREATED);
+		Booking savedBooking = this.bookingService.create(booking);
+		return new ResponseEntity<>(savedBooking, HttpStatus.CREATED);
 	}
 
-	@GetMapping("/{id}")
-	public ResponseEntity<List<Booking>> findAllByTelegramUserChatId(@PathVariable Long id) {
-		return ResponseEntity.ok(bookingService.findAllByTelegramUserChatId(id));
+	@GetMapping("from-user/{userId}")
+	public ResponseEntity<List<Booking>> findAllByTelegramUserChatId(@PathVariable("userId") Long id) {
+		return ResponseEntity.ok(this.bookingService.findAllByTelegramUserChatId(id));
 	}
 }
