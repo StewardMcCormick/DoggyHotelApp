@@ -4,7 +4,10 @@ spring:
 
   data:
     mongodb:
-      uri: mongodb://localhost/mydb
+      uri: ${MONGO_URI}
 
 server:
   port: 8080
+
+application:
+  timezone: Europe/Moscow
