@@ -1,6 +1,12 @@
 spring:
   application:
     name: booking-management-service
+  data:
+    redis:
+      url: ${REDIS_URI}
 
 server:
   port: 8081
+
+application:
+  timezone: Europe/Moscow
