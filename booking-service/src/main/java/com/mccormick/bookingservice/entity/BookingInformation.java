@@ -11,6 +11,11 @@ import java.util.List;
 @ToString
 public class BookingInformation {
 
+	public enum BookingType {
+		DAILY,
+		HOURLY,
+	}
+
 	private BookingType bookingType;
 
 	private Integer duration;

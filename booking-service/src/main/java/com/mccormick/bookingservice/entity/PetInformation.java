@@ -9,6 +9,16 @@ import lombok.*;
 @ToString
 public class PetInformation {
 
+	public enum Species {
+		DOG, CAT,
+		BIRD, RODENT,
+		OTHER;
+	}
+
+	public enum PetGender {
+		MALE, FEMALE;
+	}
+
 	private Species species;
 
 	private String breed;
