@@ -1,5 +1,6 @@
 spring:
   application:
     name: booking-management-service
+
 server:
   port: 8081
