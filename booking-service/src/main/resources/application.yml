@@ -10,4 +10,8 @@ server:
   port: 8080
 
 application:
-  timezone: Europe/Moscow
+  config:
+    timezone: Europe/Moscow
+  services:
+    booking-management-service:
+      base-url: http://localhost:8081

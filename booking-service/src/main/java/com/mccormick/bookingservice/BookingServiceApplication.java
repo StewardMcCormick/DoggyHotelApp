@@ -11,7 +11,7 @@ import java.util.TimeZone;
 @SpringBootApplication
 public class BookingServiceApplication {
 
-	@Value("${application.timezone:UTC}")
+	@Value("${application.config.timezone:UTC}")
 	private String timezone;
 
 	public static void main(String[] args) {
