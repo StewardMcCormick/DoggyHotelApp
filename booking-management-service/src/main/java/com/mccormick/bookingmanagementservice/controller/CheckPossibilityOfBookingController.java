@@ -1,5 +1,6 @@
 package com.mccormick.bookingmanagementservice.controller;
 
+import com.mccormick.bookingmanagementservice.model.Booking;
 import com.mccormick.bookingmanagementservice.model.BookingInformation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CheckPossibilityOfBookingController {
 
 	@GetMapping
-	public ResponseEntity<Boolean> checkIsBookingPossible(@RequestBody BookingInformation bookingInformation) {
+	public ResponseEntity<Boolean> checkIsBookingPossible(@RequestBody Booking booking) {
 		return null;
 	}
 }
