@@ -33,10 +33,10 @@ public class BookingManagementServiceApplication {
 			int numberOfLargeDogCells = 11;
 			int numberOfSmallDogCells = 26;
 			for (int i = 0; i < numberOfLargeDogCells; i++) {
-				redisTemplate.opsForList().rightPush("large_dog_cell_" + i, "0");
+				redisTemplate.opsForZSet().add("large_dog_cell_" + i, "0", 0);
 			}
 			for (int i = 0; i < numberOfSmallDogCells; i++) {
-				redisTemplate.opsForList().rightPush("small_dog_cell_" + i, "0");
+				redisTemplate.opsForZSet().add("small_dog_cell_" + i, "0", 0);
 			}
 		}
 	}

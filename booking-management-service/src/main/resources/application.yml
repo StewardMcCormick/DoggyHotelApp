@@ -10,3 +10,5 @@ server:
 
 application:
   timezone: Europe/Moscow
+  scheduler:
+    bookings-list-update-interval: 0 0 10 * * *
