@@ -27,6 +27,9 @@ public class DefaultManagementService implements ManagementService {
 		for (String key : redisTemplate.keys("*")) {
 			for (String value : Objects.requireNonNull(redisTemplate.opsForZSet().range(key, 0, -1))) {
 				String[] splitValue = value.split("-"); // [startBookingDate, endBookingDate, bookingId]
+
+				if (splitValue.length != 3) { throw new IllegalArgumentException("Invalid z-set value: " + value); }
+
 				if (Long.parseLong(splitValue[0]) > now.getTime()) { break; }
 				else if (Long.parseLong(splitValue[1]) < now.getTime()) {
 					redisTemplate.opsForZSet().remove(key, value);
