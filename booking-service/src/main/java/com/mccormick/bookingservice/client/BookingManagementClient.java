@@ -1,8 +1,8 @@
 package com.mccormick.bookingservice.client;
 
-import com.mccormick.bookingservice.entity.BookingInformation;
+import com.mccormick.bookingservice.entity.payload.BookingPayload;
 
 public interface BookingManagementClient {
 
-	boolean isBookingPossible(BookingInformation bookingInformation);
+	boolean isBookingPossible(BookingPayload bookingPayload);
 }
