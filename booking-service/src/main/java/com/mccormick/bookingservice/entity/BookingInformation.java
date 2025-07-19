@@ -2,6 +2,7 @@ package com.mccormick.bookingservice.entity;
 
 import lombok.*;
 
+import java.util.Date;
 import java.util.List;
 
 @Getter
@@ -18,7 +19,9 @@ public class BookingInformation {
 
 	private BookingType bookingType;
 
-	private Integer duration;
+	private Date startBookingDate;
+
+	private Date endBookingDate;
 
 	private List<Service> serviceList;
 
