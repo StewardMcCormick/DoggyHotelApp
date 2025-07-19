@@ -1,6 +1,6 @@
 package com.mccormick.bookingservice.client;
 
-import com.mccormick.bookingservice.entity.Booking;
+import com.mccormick.bookingservice.entity.BookingInformation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -12,7 +12,7 @@ public class BookingManagementRestClient implements BookingManagementClient {
 	private final RestClient restClient;
 
 	@Override
-	public boolean isBookingPossible(Booking booking) {
+	public boolean isBookingPossible(BookingInformation bookingInformation) {
 		return Boolean.TRUE.equals(restClient.get()
 				.uri("/booking-management-api/is-booking-possible")
 				.accept(MediaType.APPLICATION_JSON)
