@@ -11,8 +11,9 @@ public class RestClientConfig {
 
 	@Bean
 	public BookingManagementRestClient bookingManagementRestClient(
-			@Value("${application.services.booking-management-service.base-url}") String bookingManagementBaseUrl
-	) {
+			@Value("${application.services.booking-management-service.base-uri:http://localhost:8081}")
+			String bookingManagementBaseUrl) {
+
 		return new BookingManagementRestClient(RestClient.builder()
 				.baseUrl(bookingManagementBaseUrl)
 				.build());
