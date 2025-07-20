@@ -11,7 +11,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-public class BookingInformation {
+public class BookingInformationPayload {
 
 	public enum BookingTypePayload {
 		DAILY,

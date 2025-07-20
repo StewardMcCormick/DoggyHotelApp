@@ -14,5 +14,5 @@ public class BookingPayload {
 
 	private String id;
 
-	private BookingInformation bookingInformation;
+	private BookingInformationPayload bookingInformation;
 }
