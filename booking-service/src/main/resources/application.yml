@@ -14,4 +14,4 @@ application:
     timezone: Europe/Moscow
   services:
     booking-management-service:
-      base-uri: http://localhost:8081
+      base-uri: ${BOOKING_MANAGEMENT_SERVICE_URL}
