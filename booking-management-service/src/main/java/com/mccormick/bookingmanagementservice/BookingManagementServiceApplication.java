@@ -1,5 +1,6 @@
 package com.mccormick.bookingmanagementservice;
 
+import com.mccormick.bookingmanagementservice.config.BookingConstants;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +19,8 @@ public class BookingManagementServiceApplication {
 
 	private final RedisTemplate<String, String> redisTemplate;
 
+	private final BookingConstants cellsConfig;
+
 	public static void main(String[] args) {
 		SpringApplication.run(BookingManagementServiceApplication.class, args);
 	}
@@ -30,8 +33,8 @@ public class BookingManagementServiceApplication {
 	@PostConstruct
 	private void setDefaultRedisDbStructr() {
 		if (redisTemplate.keys("*").isEmpty()) {
-			int numberOfLargeDogCells = 11;
-			int numberOfSmallDogCells = 26;
+			int numberOfLargeDogCells = cellsConfig.NUMBER_OF_LARGE_DOG_CELLS;
+			int numberOfSmallDogCells = cellsConfig.NUMBER_OF_SMALL_DOG_CELLS;
 			for (int i = 0; i < numberOfLargeDogCells; i++) {
 				redisTemplate.opsForZSet().add("large_dog_cell_" + i, "0", 0);
 			}
