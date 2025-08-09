@@ -1,5 +1,6 @@
 package com.mccormick.bookingmanagementservice.service;
 
+import com.mccormick.bookingmanagementservice.controller.BookingNotCreatedException;
 import com.mccormick.bookingmanagementservice.model.Booking;
 import com.mccormick.bookingmanagementservice.model.BookingInformation;
 import com.mccormick.bookingmanagementservice.model.Cell;
@@ -25,7 +26,7 @@ public class DefaultManagementService implements ManagementService {
 		SavingInformation savingInformation = bookingPossibilityChecker.getSavingInformationForBooking(booking);
 
 		if (!savingInformation.unavailableCells().isEmpty()) {
-			throw new RuntimeException("Unavailable for booking cells: " + savingInformation.unavailableCells());
+			throw new BookingNotCreatedException("Unavailable for booking cells: " + savingInformation.unavailableCells());
 		}
 
 		saveBookingInformationInRedis(savingInformation.cellAndRedisKeyMatch(), booking.getId(),
