@@ -26,7 +26,7 @@ public class BookingPossibilityChecker {
 		for (Cell cell : bookingInformation.getBookedCells()) {
 			Set<String> redisKeys = redisTemplate.keys(getRedisKeysNamePatternByCellType(cell.getCellType()));
 			for (String key : redisKeys) {
-				flag = isCellPossibleForBooking(cell, key, bookingInformation.getStartBookingDate().getTime(),
+				flag = isCellPossibleForBooking(key, bookingInformation.getStartBookingDate().getTime(),
 						bookingInformation.getEndBookingDate().getTime());
 				if (flag) {
 					cellAndRedisKeyMatch.put(cell, key);
@@ -41,28 +41,47 @@ public class BookingPossibilityChecker {
 		return new SavingInformation(cellAndRedisKeyMatch, unavailableForBookingCells);
 	}
 
-	private boolean isCellPossibleForBooking(Cell cell, String redisKey, long startBookingDate,
+	private boolean isCellPossibleForBooking(String redisKey, long startBookingDate,
 											 long endBookingDate) {
+
+		List<String[]> redisBookingList = getRedisBookingList(redisKey);
+		if (redisBookingList.isEmpty()) { return true; }
+
+		String[] bookingFromRedis;
+		if (redisBookingList.size() == 1) {
+			bookingFromRedis = redisBookingList.get(0);
+			return (endBookingDate < Long.parseLong(bookingFromRedis[0])) ||
+					(startBookingDate > Long.parseLong(bookingFromRedis[1]));
+		}
+
+		for (int i = 0; i < redisBookingList.size() - 1; i++) {
+			bookingFromRedis = redisBookingList.get(i);
+			if (i == 0 && endBookingDate < Long.parseLong(bookingFromRedis[0])) {
+				return true;
+			} else if (i == (redisBookingList.size() - 1) && startBookingDate > Long.parseLong(bookingFromRedis[1])) {
+				return true;
+			}
+			String[] secondBookingFromRedis = redisBookingList.get(i + 1);
+
+			if (startBookingDate > Long.parseLong(secondBookingFromRedis[0])) { continue; }
+
+			if (startBookingDate < Long.parseLong(bookingFromRedis[1])) { break; }
+
+			if (startBookingDate > Long.parseLong(bookingFromRedis[1]) &&
+				endBookingDate < Long.parseLong(secondBookingFromRedis[1])) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private List<String[]> getRedisBookingList(String redisKey) {
 		Set<String[]> redisBookingSet = redisTemplate.opsForZSet().range(redisKey, 0, -1);
 		if (redisBookingSet == null) {
 			throw new IllegalArgumentException("Invalid redisKey: " + redisKey + " - redis ZSet is empty");
-		} else if (redisBookingSet.isEmpty()) { return true; }
-
-		boolean flag = true;
-		for (String[] bookingFromRedis : redisBookingSet) { // bookingFromRedis - [startBookingDate, endBookingDate, id]
-			if ((Long.parseLong(bookingFromRedis[0]) <= endBookingDate && endBookingDate <= Long.parseLong(bookingFromRedis[1])) ||
-					(Long.parseLong(bookingFromRedis[0]) <= startBookingDate && startBookingDate <= Long.parseLong(bookingFromRedis[1])) ||
-					(Long.parseLong(bookingFromRedis[0]) > startBookingDate && Long.parseLong(bookingFromRedis[1]) < endBookingDate)) {
-				flag = false;
-			} else {
-				flag = true;
-			}
-
-			if (Long.parseLong(bookingFromRedis[0]) > endBookingDate) {
-				return flag;
-			}
 		}
-		return flag;
+		return redisBookingSet.stream().toList();
 	}
 
 	private String getRedisKeysNamePatternByCellType(Cell.CellType type) {
