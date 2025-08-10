@@ -18,7 +18,7 @@ public class DefaultManagementService implements ManagementService {
 
 	private final BookingPossibilityChecker bookingPossibilityChecker;
 
-	private final RedisTemplate<String, String[]> redisTemplate;
+	private final RedisTemplate<String, String> redisTemplate;
 
 	@Override
 	public Booking addBookingInformation(Booking booking) {
@@ -37,15 +37,17 @@ public class DefaultManagementService implements ManagementService {
 
 	@Override
 	public void updateBookingInformation(Date now) {
+
 		for (String key : redisTemplate.keys("*")) {
-			for (String[] value : Objects.requireNonNull(redisTemplate.opsForZSet().range(key, 0, -1))) {
-				if (value.length != 3) {
-					throw new IllegalArgumentException("Invalid z-set value: " + Arrays.toString(value));
+			for (String value : Objects.requireNonNull(redisTemplate.opsForZSet().range(key, 1, -1))) {
+				String[] splitValue =  value.split(";");
+				if (splitValue.length != 3) {
+					throw new IllegalArgumentException("Invalid z-set value: " + value);
 				}
 
-				if (Long.parseLong(value[0]) > now.getTime()) { break; }
-				else if (Long.parseLong(value[1]) < now.getTime()) {
-					redisTemplate.opsForZSet().remove(key, (Object) value);
+				if (Long.parseLong(splitValue[0]) > now.getTime()) { break; }
+				else if (Long.parseLong(splitValue[1]) < now.getTime()) {
+					redisTemplate.opsForZSet().remove(key, value);
 				}
 			}
 		}
@@ -54,13 +56,12 @@ public class DefaultManagementService implements ManagementService {
 	private void saveBookingInformationInRedis(Map<Cell, String> cellAndRedisKeyMatch, String bookingId,
 											   BookingInformation bookingInformation) {
 		for (Cell cell : cellAndRedisKeyMatch.keySet()) {
+			String value = bookingInformation.getStartBookingDate().getTime() + ";" +
+					bookingInformation.getEndBookingDate().getTime() + ";" +
+					bookingId;
 			redisTemplate.opsForZSet().add(
 					cellAndRedisKeyMatch.get(cell),
-					new String[] {
-							String.valueOf(bookingInformation.getStartBookingDate().getTime()),
-							String.valueOf(bookingInformation.getEndBookingDate()),
-							bookingId
-					},
+					value,
 					bookingInformation.getStartBookingDate().getTime()
 			);
 		}

@@ -14,7 +14,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class BookingPossibilityChecker {
 
-	private final RedisTemplate<String, String[]> redisTemplate;
+	private final RedisTemplate<String, String> redisTemplate;
 
 	private final BookingConstants bookingConstants;
 
@@ -44,24 +44,26 @@ public class BookingPossibilityChecker {
 	private boolean isCellPossibleForBooking(String redisKey, long startBookingDate,
 											 long endBookingDate) {
 
-		List<String[]> redisBookingList = getRedisBookingList(redisKey);
+		List<String> redisBookingList = getRedisBookingList(redisKey);
 		if (redisBookingList.isEmpty()) { return true; }
 
 		String[] bookingFromRedis;
 		if (redisBookingList.size() == 1) {
-			bookingFromRedis = redisBookingList.get(0);
+			bookingFromRedis = redisBookingList.get(0).split(";");
 			return (endBookingDate < Long.parseLong(bookingFromRedis[0])) ||
 					(startBookingDate > Long.parseLong(bookingFromRedis[1]));
 		}
+		String[] lastBookingFromRedis = redisBookingList.get(redisBookingList.size() - 1).split(";");
+		if (startBookingDate > Long.parseLong(lastBookingFromRedis[1])) {
+			return true;
+		}
 
 		for (int i = 0; i < redisBookingList.size() - 1; i++) {
-			bookingFromRedis = redisBookingList.get(i);
+			bookingFromRedis = redisBookingList.get(i).split(";");
 			if (i == 0 && endBookingDate < Long.parseLong(bookingFromRedis[0])) {
 				return true;
-			} else if (i == (redisBookingList.size() - 1) && startBookingDate > Long.parseLong(bookingFromRedis[1])) {
-				return true;
 			}
-			String[] secondBookingFromRedis = redisBookingList.get(i + 1);
+			String[] secondBookingFromRedis = redisBookingList.get(i + 1).split(";");
 
 			if (startBookingDate > Long.parseLong(secondBookingFromRedis[0])) { continue; }
 
@@ -76,8 +78,8 @@ public class BookingPossibilityChecker {
 		return false;
 	}
 
-	private List<String[]> getRedisBookingList(String redisKey) {
-		Set<String[]> redisBookingSet = redisTemplate.opsForZSet().range(redisKey, 0, -1);
+	private List<String> getRedisBookingList(String redisKey) {
+		Set<String> redisBookingSet = redisTemplate.opsForZSet().range(redisKey, 1, -1);
 		if (redisBookingSet == null) {
 			throw new IllegalArgumentException("Invalid redisKey: " + redisKey + " - redis ZSet is empty");
 		}
