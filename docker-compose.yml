@@ -1,0 +1,29 @@
+version: "3.1"
+
+networks:
+  DoggyHotelApp:
+
+services:
+  redis-db:
+    image: redis:latest
+    container_name: redis-db
+    ports:
+      - "6379:6379"
+    command: redis-server --bind 0.0.0.0
+    networks:
+      DoggyHotelApp:
+
+  booking-management-service:
+    build:
+      context: ./booking-management-service
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    container_name: booking-management-service
+    depends_on:
+      - redis-db
+    environment:
+      - spring.data.redis.host=redis-db
+      - spring.data.redis.port=6379
+    networks:
+      DoggyHotelApp:

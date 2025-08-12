@@ -1,4 +1,5 @@
 spring:
   data:
     redis:
-      url: ${REDIS_LOCAL_URI}
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
