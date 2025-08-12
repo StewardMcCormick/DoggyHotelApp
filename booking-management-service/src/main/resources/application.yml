@@ -1,6 +1,10 @@
 spring:
   application:
     name: booking-management-service
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
 
 server:
   port: 8081
