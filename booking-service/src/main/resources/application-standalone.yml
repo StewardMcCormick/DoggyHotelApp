@@ -1,0 +1,9 @@
+spring:
+  data:
+    mongodb:
+      uri: ${MONGO_URI}
+
+application:
+  services:
+    booking-management-service:
+      base-uri: ${BOOKING_MANAGEMENT_SERVICE_URL}
