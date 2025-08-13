@@ -2,6 +2,11 @@ spring:
   application:
     name: booking-service
 
+  data:
+    mongodb:
+      username: ${MONGO_USERNAME}
+      password: ${MONGO_PASSWORD}
+
 server:
   port: 8080
 
