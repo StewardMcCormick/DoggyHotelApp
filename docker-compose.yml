@@ -4,6 +4,15 @@ networks:
   DoggyHotelApp:
 
 services:
+  mongo-db:
+    image: mongo:latest
+    container_name: mongo-db
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_DB_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_DB_PASSWORD}
+
   redis-db:
     image: redis:latest
     container_name: redis-db
@@ -37,7 +46,8 @@ services:
     container_name: booking_service
     depends_on:
       - booking-management-service
+      - mongo-db
     environment:
-      - spring.data.mongodb.uri=${MONGO_URI}
+      -
     networks:
       DoggyHotelApp:
