@@ -38,6 +38,6 @@ services:
     depends_on:
       - booking-management-service
     environment:
-      - spring.data.mongodb.uri=
+      - spring.data.mongodb.uri=${MONGO_URI}
     networks:
       DoggyHotelApp:
