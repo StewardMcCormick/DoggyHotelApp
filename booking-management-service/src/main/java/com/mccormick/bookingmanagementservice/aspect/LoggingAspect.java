@@ -1,5 +1,6 @@
 package com.mccormick.bookingmanagementservice.aspect;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -8,6 +9,8 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.Arrays;
 
@@ -16,11 +19,17 @@ import java.util.Arrays;
 @Slf4j
 public class LoggingAspect {
 
-	@Pointcut("execution(public * *(..))")
+	@Pointcut("execution(public com.mccormick.bookingmanagementservice.*.* *(..))")
 	public void publicMethod() {}
 
 	@Pointcut("within(com.mccormick.bookingmanagementservice.service.*)")
 	public void serviceMethod() {}
+
+	@Pointcut("within(com.mccormick.bookingmanagementservice.controller.*)")
+	public void controllerMethod() {}
+
+	@Pointcut("within(com.mccormick.bookingmanagementservice.*)")
+	public void anyMethod() {}
 
 	@Around("serviceMethod() && publicMethod()")
 	public Object aroundServicePublicMethod(ProceedingJoinPoint pjp) throws Throwable {
@@ -32,16 +41,30 @@ public class LoggingAspect {
 		Object result = pjp.proceed();
 		long endTime = System.currentTimeMillis();
 
-		log.info("Exit method {}, execution time: {}", methodName, endTime - startTime);
+		log.info("Exit method {}, execution time: {} ms", methodName, endTime - startTime);
 		log.info("Method {} execution result: {}", methodName, result);
 
 		return result;
 	}
 
-	@AfterThrowing(value = "serviceMethod() && publicMethod()", throwing = "ex")
-	public void afterThrowingServiceMethod(JoinPoint jp, Exception ex) {
-		String methodName = jp.getSignature().toShortString();
-		String exceptionMessage = ex.getMessage();
-		log.error("Method {} threw an exception: {}", methodName, exceptionMessage);
+	@Around("controllerMethod()")
+	public Object aroundControllerMethod(ProceedingJoinPoint pjp) throws Throwable {
+		String signature = pjp.getSignature().toShortString();
+		Object[] args = pjp.getArgs();
+		ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+
+		assert attributes != null;
+		HttpServletRequest request = attributes.getRequest();
+		log.info("NEW REQUEST: controller: {}, on address: {}, IP: {}, HTTP Method: {}",
+				signature, request.getRequestURI(), request.getRemoteHost(),
+				request.getMethod());
+		log.info("With params: {}", Arrays.toString(args));
+
+		return pjp.proceed(args);
+	}
+
+	@AfterThrowing(value = "publicMethod()", throwing = "ex")
+	public void afterThrowing(JoinPoint jp, Exception ex) {
+		log.error("error");
 	}
 }

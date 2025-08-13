@@ -20,7 +20,7 @@ public class ManageBookingController {
 	}
 
 	@ExceptionHandler(BookingNotCreatedException.class)
-	public ResponseEntity<ErrorResponse> handleBookingNotCreatedException(BookingNotCreatedException ex) {
+	private ResponseEntity<ErrorResponse> handleBookingNotCreatedException(BookingNotCreatedException ex) {
 		return ResponseEntity.badRequest().body(new ErrorResponse(
 				400, ex.getMessage()
 		));
