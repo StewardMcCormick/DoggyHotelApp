@@ -28,10 +28,10 @@ public class LoggingAspect {
 	@Pointcut("within(com.mccormick.bookingmanagementservice.controller.*)")
 	public void controllerMethod() {}
 
-	@Pointcut("within(com.mccormick.bookingmanagementservice.*)")
-	public void anyMethod() {}
+	@Pointcut("within(com.mccormick.bookingmanagementservice.util.*)")
+	public void utilMethod() {}
 
-	@Around("serviceMethod() && publicMethod()")
+	@Around("serviceMethod() || utilMethod()")
 	public Object aroundServicePublicMethod(ProceedingJoinPoint pjp) throws Throwable {
 		String methodName = pjp.getSignature().toShortString();
 		Object[] args = pjp.getArgs();
@@ -41,8 +41,8 @@ public class LoggingAspect {
 		Object result = pjp.proceed();
 		long endTime = System.currentTimeMillis();
 
-		log.info("Exit method {}, execution time: {} ms", methodName, endTime - startTime);
-		log.info("Method {} execution result: {}", methodName, result);
+		log.info("Exit method {}, execution time: {} ms, \n" +
+				"\texecution result: {}", methodName, endTime - startTime, result);
 
 		return result;
 	}
@@ -55,16 +55,16 @@ public class LoggingAspect {
 
 		assert attributes != null;
 		HttpServletRequest request = attributes.getRequest();
-		log.info("NEW REQUEST: controller: {}, on address: {}, IP: {}, HTTP Method: {}",
+		log.info("NEW REQUEST: controller: {}, on address: {}, IP: {}, HTTP Method: {} \n" +
+						"\tWith params: {}",
 				signature, request.getRequestURI(), request.getRemoteHost(),
-				request.getMethod());
-		log.info("With params: {}", Arrays.toString(args));
-
+				request.getMethod(), Arrays.toString(args));
 		return pjp.proceed(args);
 	}
 
 	@AfterThrowing(value = "publicMethod()", throwing = "ex")
 	public void afterThrowing(JoinPoint jp, Exception ex) {
-		log.error("error");
+		String signature = jp.getSignature().toShortString();
+		log.error("Method {} threw an exception: {}", signature, ex.toString());
 	}
 }
