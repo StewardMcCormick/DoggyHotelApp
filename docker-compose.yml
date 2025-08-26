@@ -36,6 +36,7 @@ services:
     environment:
       - spring.data.redis.host=redis-db
       - spring.data.redis.port=6379
+      - LOGGING_METHOD=${LOGGING_METHOD}
     networks:
       DoggyHotelApp:
 
@@ -51,5 +52,6 @@ services:
       - mongo-db
     environment:
       - spring.data.mongodb.uri=${MONGO_URI}
+      - LOGGING_METHOD=${LOGGING_METHOD}
     networks:
       DoggyHotelApp:
