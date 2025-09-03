@@ -3,6 +3,7 @@ package com.mccormick.bookingmanagementservice;
 import com.mccormick.bookingmanagementservice.config.BookingConstants;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -20,6 +21,9 @@ public class BookingManagementServiceApplication {
 	private final RedisTemplate<String, String> redisTemplate;
 
 	private final BookingConstants cellsConfig;
+
+	@Value("${spring.application.name}")
+	private String applicationName;
 
 	public static void main(String[] args) {
 		SpringApplication.run(BookingManagementServiceApplication.class, args);
@@ -42,5 +46,10 @@ public class BookingManagementServiceApplication {
 				redisTemplate.opsForZSet().add("small_dog_cell_" + i, "0", 0);
 			}
 		}
+	}
+
+	@PostConstruct
+	private void setMdcLoggingVariables() {
+		MDC.put("application_name", applicationName);
 	}
 }
