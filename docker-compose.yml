@@ -7,15 +7,25 @@ volumes:
   grafana-data:
 
 services:
+  loki:
+    image: grafana/loki:latest
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./config/loki-config.yaml:/etc/loki/local-config.yaml
+    command: -config.file=/etc/loki/local-config.yaml
+
   grafana:
     image: grafana/grafana:8.0.0
+    ports:
+      - "3000:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_USERNAME}
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
-    ports:
-      - "3000:3000"
     volumes:
       - grafana-data:/var/lib/grafana:rw
+    depends_on:
+      - loki
 
   mongo-db:
     image: mongo:latest
