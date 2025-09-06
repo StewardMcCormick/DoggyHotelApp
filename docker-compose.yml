@@ -3,7 +3,20 @@ version: "3.1"
 networks:
   DoggyHotelApp:
 
+volumes:
+  grafana-data:
+
 services:
+  grafana:
+    image: grafana/grafana:8.0.0
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USERNAME}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana:rw
+
   mongo-db:
     image: mongo:latest
     container_name: mongo-db
