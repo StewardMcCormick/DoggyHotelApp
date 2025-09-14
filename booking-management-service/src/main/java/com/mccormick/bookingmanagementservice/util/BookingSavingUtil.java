@@ -12,7 +12,7 @@ import java.util.*;
 
 @Component
 @RequiredArgsConstructor
-public class BookingPossibilityChecker {
+public class BookingSavingUtil {
 
 	private final RedisTemplate<String, String> redisTemplate;
 

@@ -4,7 +4,7 @@ import com.mccormick.bookingmanagementservice.controller.BookingNotCreatedExcept
 import com.mccormick.bookingmanagementservice.model.Booking;
 import com.mccormick.bookingmanagementservice.model.BookingInformation;
 import com.mccormick.bookingmanagementservice.model.Cell;
-import com.mccormick.bookingmanagementservice.util.BookingPossibilityChecker;
+import com.mccormick.bookingmanagementservice.util.BookingSavingUtil;
 import com.mccormick.bookingmanagementservice.util.SavingInformation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -16,14 +16,14 @@ import java.util.*;
 @RequiredArgsConstructor
 public class DefaultManagementService implements ManagementService {
 
-	private final BookingPossibilityChecker bookingPossibilityChecker;
+	private final BookingSavingUtil bookingSavingUtil;
 
 	private final RedisTemplate<String, String> redisTemplate;
 
 	@Override
 	public Booking addBookingInformation(Booking booking) {
 
-		SavingInformation savingInformation = bookingPossibilityChecker.getSavingInformationForBooking(booking);
+		SavingInformation savingInformation = bookingSavingUtil.getSavingInformationForBooking(booking);
 
 		if (!savingInformation.unavailableCells().isEmpty()) {
 			throw new BookingNotCreatedException("Unavailable for booking cells: " + savingInformation.unavailableCells());
