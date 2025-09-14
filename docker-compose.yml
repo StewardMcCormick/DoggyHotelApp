@@ -5,6 +5,7 @@ networks:
 
 volumes:
   grafana-data:
+  application-logs: {}
 
 services:
   loki:
@@ -14,6 +15,14 @@ services:
     volumes:
       - ./config/loki-config.yaml:/etc/loki/local-config.yaml
     command: -config.file=/etc/loki/local-config.yaml
+
+  promtail:
+    image: grafana/promtail:3.0.0
+    volumes:
+      - ./config/promtail-config.yaml:/etc/promtail/config.yml
+      - application-logs:/log
+    depends_on:
+      - loki
 
   grafana:
     image: grafana/grafana:8.0.0
@@ -56,14 +65,17 @@ services:
     container_name: booking-management-service
     depends_on:
       - redis-db
+      - promtail
     environment:
       - spring.data.redis.host=redis-db
       - spring.data.redis.port=6379
       - LOGGING_METHOD=${LOGGING_METHOD}
+    volumes:
+      - application-logs:/app/booking-management-service/log
     networks:
       DoggyHotelApp:
 
-  booing-service:
+  booking-service:
     build:
       context: ./booking-service
       dockerfile: Dockerfile
@@ -73,8 +85,11 @@ services:
     depends_on:
       - booking-management-service
       - mongo-db
+      - promtail
     environment:
       - spring.data.mongodb.uri=${MONGO_URI}
       - LOGGING_METHOD=${LOGGING_METHOD}
+    volumes:
+      - application-logs:/app/booking-service/log
     networks:
       DoggyHotelApp:
