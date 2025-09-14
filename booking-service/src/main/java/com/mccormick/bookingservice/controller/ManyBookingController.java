@@ -3,6 +3,7 @@ package com.mccormick.bookingservice.controller;
 import com.mccormick.bookingservice.entity.Booking;
 import com.mccormick.bookingservice.service.BookingService;
 import com.mccormick.bookingservice.service.DefaultBookingService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,14 +15,10 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("booking-api/v1/booking")
+@RequiredArgsConstructor
 public class ManyBookingController {
 
 	private final BookingService bookingService;
-
-	@Autowired
-	public ManyBookingController(DefaultBookingService bookingService) {
-		this.bookingService = bookingService;
-	}
 
 	@PostMapping
 	public ResponseEntity<Booking> createBooking(@RequestBody Booking booking, UriComponentsBuilder uriBuilder) {
