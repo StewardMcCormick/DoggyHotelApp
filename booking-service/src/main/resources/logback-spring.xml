@@ -18,9 +18,33 @@
 				</encoder>
 			</appender>
 
+			<appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+				<http>
+					<url>http://loki:3100/loki/api/v1/push</url>
+				</http>
+				<format>
+					<label>
+						<pattern>app=booking-service,host=${HOSTNAME},level=%level</pattern>
+					</label>
+					<message>
+						<pattern>
+							{
+								"timestamp":"%d{yyyy-MM-dd HH:mm:ss.SSS}",
+								"level":"%level",
+								"class":"%logger{36}",
+								"thread":"%thread",
+								"message": "%message",
+								"requestId": "%X{X-Request-ID}"
+							}
+						</pattern>
+					</message>
+				</format>
+			</appender>
+
 			<root level="INFO">
 				<appender-ref ref="FILE"/>
 				<appender-ref ref="CONSOLE"/>
+				<appender-ref ref="LOKI"/>
 			</root>
 		</then>
 		<else>
