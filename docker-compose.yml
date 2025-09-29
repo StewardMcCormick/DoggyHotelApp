@@ -19,6 +19,16 @@ services:
     networks:
       DoggyHotelApp:
 
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus-config.yml:/etc/prometheus/prometheus.yml
+    networks:
+      DoggyHotelApp:
+
   grafana:
     image: grafana/grafana:8.0.0
     container_name: grafana
@@ -31,6 +41,7 @@ services:
       - grafana-data:/var/lib/grafana:rw
     depends_on:
       - loki
+      - prometheus
     networks:
       DoggyHotelApp:
 
